@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HGL Calculator — Hazen-Williams</title>
+<style>
+  :root {
+    --bg: #0e1b1f;
+    --panel: #142a30;
+    --line: #24454d;
+    --teal: #2fb8a6;
+    --teal-dim: #1d6b61;
+    --text: #e8f1f0;
+    --text-dim: #93a8a8;
+    --warn: #e0a458;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    padding: 28px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+  .formula {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 22px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 110px;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  label {
+    font-size: 13px;
+    color: var(--text);
+  }
+  label .hint {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  input {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 7px 9px;
+    width: 100%;
+    text-align: right;
+    transition: border-color 0.15s;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--teal);
+  }
+  .divider {
+    border-top: 1px dashed var(--line);
+    margin: 18px 0;
+  }
+  .toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .toggle button {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 7px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+  .toggle button.active {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: rgba(47,184,166,0.08);
+  }
+  .results {
+    background: var(--panel);
+    border: 1px solid var(--teal-dim);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-top: 18px;
+  }
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .res-row:last-child { border-bottom: none; }
+  .res-label {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .res-value {
+    font-size: 15px;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .res-value.hgl {
+    font-size: 22px;
+  }
+  .note {
+    font-size: 11px;
+    color: var(--warn);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .field-error {
+    border-color: var(--warn) !important;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow">Water Supply &middot; Pipe Hydraulics</div>
+  <h1>HGL at Point B</h1>
+  <div class="sub">Hazen-Williams friction loss along a single pipe, A &rarr; B. Enter known values; results update as you type.</div>
+
+  <div class="formula">
+    h<sub>f</sub> = 10.67 &times; L &times; Q<sup>1.852</sup> / (C<sup>1.852</sup> &times; D<sup>4.87</sup>) &nbsp;&middot;&nbsp; h<sub>m</sub> = n &times; K &times; V<sup>2</sup>/2g &nbsp;&middot;&nbsp; HGL<sub>B</sub> = HGL<sub>A</sub> &minus; h<sub>f</sub> &minus; h<sub>m</sub>
+  </div>
+
+  <div class="row">
+    <label>HGL at point A
+      <span class="hint">elevation + pressure head, m</span>
+    </label>
+    <input type="number" id="hglA" value="85.49" step="0.01">
+  </div>
+
+  <div class="row">
+    <label>Pipe length (A&rarr;B)
+      <span class="hint">metres</span>
+    </label>
+    <input type="number" id="length" value="300" step="1">
+  </div>
+
+  <div class="row">
+    <label>Pipe diameter
+      <span class="hint">mm</span>
+    </label>
+    <input type="number" id="diameter" value="100" step="1">
+  </div>
+
+  <div class="row">
+    <label>Hazen-Williams C
+      <span class="hint">pipe material factor</span>
+    </label>
+    <input type="number" id="cvalue" value="140" step="1">
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="toggle">
+    <button id="btnDemand" class="active">Demand (KL/day)</button>
+    <button id="btnQ">Flow Q (L/s)</button>
+  </div>
+
+  <div class="row" id="rowDemand">
+    <label>Demand at B
+      <span class="hint">kilolitres / day (= m&sup3;/day)</span>
+    </label>
+    <input type="number" id="demand" value="14.49" step="0.01">
+  </div>
+
+  <div class="row" id="rowQ" style="display:none;">
+    <label>Flow rate Q
+      <span class="hint">litres / second</span>
+    </label>
+    <input type="number" id="qval" value="0.168" step="0.001">
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="row">
+    <label>Elevation at B <span style="color:var(--text-dim);">(optional)</span>
+      <span class="hint">for pressure head at B</span>
+    </label>
+    <input type="number" id="elevB" value="" step="0.01" placeholder="—">
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="row">
+    <label>No. of air valves
+      <span class="hint">each adds minor loss, K = 0.2</span>
+    </label>
+    <input type="number" id="airValves" value="0" step="1" min="0">
+  </div>
+
+  <div class="results">
+    <div class="res-row">
+      <div class="res-label">Friction loss h<sub>f</sub></div>
+      <div class="res-value" id="outHf">—</div>
+    </div>
+    <div class="res-row">
+      <div class="res-label">HGL at B</div>
+      <div class="res-value hgl" id="outHGL">—</div>
+    </div>
+    <div class="res-row" id="rowPressure" style="display:none;">
+      <div class="res-label">Pressure head at B</div>
+      <div class="res-value" id="outPressure">—</div>
+    </div>
+  </div>
+
+  <div class="note" id="noteBox" style="display:none;"></div>
+
+  <div style="text-align:center; margin-top:22px; font-size:10.5px; color:var(--text-dim); letter-spacing:0.04em;">
+    Created by Hasim
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const btnDemand = $('btnDemand'), btnQ = $('btnQ');
+  const rowDemand = $('rowDemand'), rowQ = $('rowQ');
+  let mode = 'demand';
+
+  btnDemand.onclick = () => { mode='demand'; btnDemand.classList.add('active'); btnQ.classList.remove('active'); rowDemand.style.display='grid'; rowQ.style.display='none'; calc(); };
+  btnQ.onclick = () => { mode='q'; btnQ.classList.add('active'); btnDemand.classList.remove('active'); rowQ.style.display='grid'; rowDemand.style.display='none'; calc(); };
+
+  function calc() {
+    const hglA = parseFloat($('hglA').value);
+    const L = parseFloat($('length').value);
+    const D_mm = parseFloat($('diameter').value);
+    const C = parseFloat($('cvalue').value);
+    const elevB = $('elevB').value === '' ? null : parseFloat($('elevB').value);
+
+    let Q; // m3/s
+    if (mode === 'demand') {
+      const demandKLday = parseFloat($('demand').value);
+      Q = demandKLday / 86400; // KL/day == m3/day
+    } else {
+      const qLs = parseFloat($('qval').value);
+      Q = qLs / 1000;
+    }
+
+    const note = $('noteBox');
+    note.style.display = 'none';
+
+    if ([hglA, L, D_mm, C, Q].some(v => isNaN(v) || v === null)) {
+      $('outHf').textContent = '—';
+      $('outHGL').textContent = '—';
+      return;
+    }
+
+    const D = D_mm / 1000; // m
+
+    const hf = 10.67 * L * Math.pow(Q, 1.852) / (Math.pow(C, 1.852) * Math.pow(D, 4.87));
+
+    const numValves = parseInt($('airValves').value) || 0;
+    const K = 0.2;
+    const g = 9.81;
+    const area = Math.PI * Math.pow(D, 2) / 4;
+    const V = Q / area; // m/s
+    const hm = numValves > 0 ? numValves * K * Math.pow(V, 2) / (2 * g) : 0;
+
+    const hglB = hglA - hf - hm;
+
+    $('outHf').textContent = hf.toFixed(4) + ' m';
+
+    $('outHGL').textContent = hglB.toFixed(4) + ' m';
+
+    if (elevB !== null && !isNaN(elevB)) {
+      $('rowPressure').style.display = 'flex';
+      $('outPressure').textContent = (hglB - elevB).toFixed(4) + ' m';
+    } else {
+      $('rowPressure').style.display = 'none';
+    }
+
+    if (hglB < (elevB ?? -Infinity)) {
+      note.style.display = 'block';
+      note.textContent = 'Note: HGL at B is below the given elevation — this implies negative pressure, which is not physically valid for a pressurized system.';
+    }
+  }
+
+  ['hglA','length','diameter','cvalue','demand','qval','elevB','airValves'].forEach(id => {
+    $(id).addEventListener('input', calc);
+  });
+
+  calc();
+</script>
+</body>
+</html>
